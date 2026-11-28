@@ -104,7 +104,7 @@
   .lead{font-size:1.08rem;color:var(--ink-2);max-width:780px;margin-bottom:30px}
 
   /* Fotoavbrott som visar bakgrunden */
-  .photo-break{height:46vh;min-height:280px;display:flex;align-items:center;justify-content:center;text-align:center;color:#fff}
+  .photo-break{height:46vh;height:46svh;min-height:280px;display:flex;align-items:center;justify-content:center;text-align:center;color:#fff}
   .photo-break p{font-family:'Permanent Marker',cursive;font-size:clamp(1.8rem,4.5vw,3.4rem);text-shadow:0 4px 24px rgba(0,0,0,.5);margin:0;padding:0 20px;line-height:1.1}
 
   .grid{display:grid;gap:24px}
@@ -345,6 +345,27 @@
   .stops em{color:var(--muted);font-size:.8rem}
   .kwb{display:inline-block;background:var(--ink);color:#fff;font-weight:800;font-size:.72rem;padding:1px 6px;border-radius:3px;margin-right:4px}
   .ch-pin{width:22px;height:22px;border-radius:50%;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.4);display:flex;align-items:center;justify-content:center;color:#fff;font:800 12px Inter,sans-serif}
+
+  /* ---------- Zoombar karta + mobilpopup ---------- */
+  .map-vp{position:relative;overflow:hidden;touch-action:pan-x pan-y;user-select:none;-webkit-user-select:none}
+  .map-vp.zoomed{touch-action:none;cursor:grab}
+  .map-vp .sketchmap{transform-origin:0 0;will-change:transform}
+  .map-zoom{position:absolute;right:10px;bottom:34px;display:flex;flex-direction:column;gap:6px;z-index:5}
+  .map-zoom button{width:40px;height:40px;border-radius:8px;border:1px solid #c9bfa8;background:#fffdf7;font:800 1.3rem/1 Inter,sans-serif;color:var(--ink);cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.12)}
+  .map-zoom button:hover{background:#fff}
+  .map-hint{position:absolute;left:10px;bottom:8px;font-size:.72rem;color:#6b5a45;background:rgba(255,253,247,.85);padding:2px 8px;border-radius:4px;pointer-events:none}
+  .map-pop{z-index:60}
+  .map-pop.sheet{position:fixed;left:8px;right:8px;bottom:8px;top:auto !important;width:auto;max-height:60vh;overflow:auto;z-index:400;border-radius:14px;padding:18px 20px 16px;box-shadow:0 -8px 40px rgba(0,0,0,.3);font-size:1rem}
+  .map-pop.sheet::after{display:none}
+  .map-pop.sheet::before{content:"";display:block;width:40px;height:4px;border-radius:2px;background:#d5dbe2;margin:-8px auto 10px}
+  .map-pop.sheet .map-pop-x{font-size:1.8rem;top:8px;right:12px}
+  .edit-toggle{margin-top:14px}
+  .edit-toggle.on{background:var(--ink);color:#fff}
+  @media (max-width:760px){
+    .map-zoom button{width:44px;height:44px}
+    .route-map{height:480px}
+    .minimap{height:260px}
+  }
   /* Väder */
   .wx{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden}
   .wx .day{background:#fff;padding:16px 12px;text-align:center}
@@ -1185,7 +1206,7 @@
         <tbody id="tourlog"></tbody>
       </table>
     </div>
-    <div class="actions"><button class="btn" id="addTour">+ Lägg till rad</button></div>
+    <div class="actions"><button class="btn" id="addTour">+ Lägg till rad</button><button type="button" class="btn ghost edit-toggle">✎ Redigera</button></div>
   </div>
 </section>
 
@@ -1276,12 +1297,6 @@
         </ul>
         <div class="more-links"><a href="https://kittelfjall.com/evenemang/forsasongspris-pa-sasongskort-sparkort-1388" target="_blank" rel="noopener">Spårkort Kittelfjäll</a><a href="https://klimpfjall.se/skicenter/" target="_blank" rel="noopener">Klimpfjäll</a></div>
       </article>
-      <article class="card">
-        <span class="cat">Kultsjön</span>
-        <h3>Pimpelfiske i stället för isåkning</h3>
-        <p>Vi hittade inga belägg för plogade isbanor eller långfärdsskridsko på Kultsjön, så den punkten är borttagen. Det som faktiskt görs på isen är <strong>pimpelfiske efter röding</strong>. Fiskekort köps via fiskekort.se eller NatureIT.</p>
-        <div class="more-links"><a href="https://www.fiskekort.se" target="_blank" rel="noopener">Fiskekort.se</a><a href="https://saxnasstuga.se/aktiviteter/vinter-i-saxnas/" target="_blank" rel="noopener">Vinter i Saxnäs</a></div>
-      </article>
     </div>
   </div>
 </section>
@@ -1292,7 +1307,7 @@
 <section class="block" id="stugan">
   <div class="wrap">
     <div class="sec-head"><div><span class="label">Basecamp</span><h2>Stuga &amp; resa</h2></div><a class="more" href="#laddresa">Laddning på vägen »</a></div>
-    <p class="lead">Klicka på fälten för att fylla i – sparas lokalt i din webbläsare.</p>
+    <p class="lead">Fälten för adress, kod m.m. sparas lokalt i din webbläsare (på mobil: tryck ✎ Redigera först).</p>
     <div class="grid g2">
       <article class="card feature">
         <span class="cat">Vår stuga · Stugknuten #32101</span>
@@ -1312,6 +1327,7 @@
           <li><strong>Värdens telefon:</strong> <span contenteditable data-key="cabin-phone">se annonsen</span></li>
         </ul>
         <div class="more-links"><a href="https://www.stugknuten.com/sv/stuga/32101" target="_blank" rel="noopener">Annonsen på Stugknuten</a></div>
+        <button type="button" class="btn ghost edit-toggle">✎ Redigera</button>
       </article>
       <article class="card">
         <span class="cat">Mat &amp; service</span>
@@ -1563,7 +1579,7 @@ const SKOTER_ZONES = [{"name": "Marsfjället", "pts": [[65.2501, 15.1366], [65.1
   function pin(cls, txt){ return L.divIcon({className:'', html:`<div class="mm-pin ${cls}">${txt}</div>`, iconSize:[26,26], iconAnchor:[13,13]}); }
   function build(el){
     const id = el.dataset.tour, d = TOUR_MAPS[id]; if(!d || made[id] || !window.L) return;
-    const map = L.map(el, {scrollWheelZoom:false, attributionControl:true});
+    const map = L.map(el, {scrollWheelZoom:false, attributionControl:true, keyboard:false, dragging:!L.Browser.mobile, tapHold:false});
     L.tileLayer('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png', {maxZoom:16, attribution:'© OpenStreetMap, SRTM · OpenTopoMap (CC-BY-SA)'}).addTo(map);
     SKOTER_ZONES.forEach(z=> L.polygon(z.pts, {color:'#d97706', weight:1.5, fillColor:'#d97706', fillOpacity:.15, dashArray:'4 4'}).bindTooltip(z.name + ' – regleringsområde: skoter endast på led', {sticky:true}).addTo(map));
     L.polyline(d.route, {color:'#b3121c', weight:3, dashArray:'8 6'}).addTo(map);
@@ -1708,7 +1724,7 @@ const ROUTE_DATA = [{"key": "default", "name": "A · E4 – Sollefteå – Dorot
   const col = kw => kw >= 250 ? '#0f8a5f' : kw >= 150 ? '#d97706' : '#6b7380';
   function init(){
     if(map) return;
-    map = L.map(el, {scrollWheelZoom:false});
+    map = L.map(el, {scrollWheelZoom:false, keyboard:false, dragging:!L.Browser.mobile, tapHold:false});
     L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {maxZoom:18, attribution:'© OpenStreetMap'}).addTo(map);
     const all = [], seen = {};
     ROUTE_DATA.forEach(r=>{
@@ -1739,6 +1755,13 @@ const ROUTE_DATA = [{"key": "default", "name": "A · E4 – Sollefteå – Dorot
 })();
 
 /* ====== Redigerbara fält ====== */
+// På pekskärmar är fälten låsta tills man trycker "Redigera" – annars kan ett oavsiktligt tryck
+// öppna tangentbordet och få sidan att hoppa.
+const EDIT = { on: !matchMedia('(pointer:coarse)').matches };
+function applyEdit(){
+  document.querySelectorAll('[data-key], #tourlog td').forEach(el=> el.setAttribute('contenteditable', EDIT.on ? 'true' : 'false'));
+  document.querySelectorAll('.edit-toggle').forEach(b=>{ b.classList.toggle('on', EDIT.on); b.textContent = EDIT.on ? '✓ Klar' : '✎ Redigera'; });
+}
 document.querySelectorAll('[contenteditable][data-key]').forEach(el=>{
   const saved = store.get('ed-'+el.dataset.key, null);
   if(saved!==null) el.textContent = saved;
@@ -1750,7 +1773,7 @@ function editableTable(key, tbodyId, ncols, starter, addBtnId){
   const tb = document.getElementById(tbodyId);
   function render(){
     const rows = store.get(key, starter);
-    tb.innerHTML = rows.map((r,i)=>`<tr>${Array.from({length:ncols},(_,j)=>`<td contenteditable data-i="${i}" data-j="${j}">${esc(r[j]||'')}</td>`).join('')}</tr>`).join('');
+    tb.innerHTML = rows.map((r,i)=>`<tr>${Array.from({length:ncols},(_,j)=>`<td contenteditable="${EDIT.on}" data-i="${i}" data-j="${j}">${esc(r[j]||'')}</td>`).join('')}</tr>`).join('');
     tb.querySelectorAll('td').forEach(td=>td.addEventListener('input',()=>{
       const cur = store.get(key, starter).map(r=>r.slice());
       cur[td.dataset.i][td.dataset.j] = td.textContent; store.set(key, cur);
@@ -1762,30 +1785,79 @@ function editableTable(key, tbodyId, ncols, starter, addBtnId){
   render();
 }
 editableTable('tours','tourlog',6,[['','Marsfjället','','','',''],['','','','','','']],'addTour');
+document.querySelectorAll('.edit-toggle').forEach(b=>b.addEventListener('click', ()=>{ EDIT.on = !EDIT.on; applyEdit(); }));
+applyEdit();
 
-/* ====== Översiktskarta: popup vid symbolen ====== */
+/* ====== Översiktskarta: zoom/panorering + popup ====== */
 (function(){
   const svg = document.querySelector('.sketchmap'); if(!svg) return;
   const frame = svg.closest('.map-frame'), pop = document.getElementById('mapPop'), body = pop.querySelector('.map-pop-body');
+  document.body.appendChild(pop);               // utanför sektioner med backdrop-filter → fixed/absolute fungerar
+  const mobile = ()=> matchMedia('(max-width:760px)').matches;
   const catName = {topptur:'Topptur',lift:'Liftsystem',skoter:'Skoter',langd:'Längd',service:'Mat, boende & service',kultur:'Kåtor & kultur',ladd:'Laddstation'};
   const close = ()=>{ pop.hidden = true; svg.querySelectorAll('.mk.sel').forEach(x=>x.classList.remove('sel')); };
   pop.querySelector('.map-pop-x').addEventListener('click', close);
   document.addEventListener('keydown', e=>{ if(e.key==='Escape') close(); });
   document.addEventListener('click', e=>{ if(!pop.hidden && !pop.contains(e.target) && !e.target.closest('.mk')) close(); });
+
+  // --- zoom & panorering ---
+  const vp = document.createElement('div'); vp.className = 'map-vp';
+  svg.parentNode.insertBefore(vp, svg); vp.appendChild(svg);
+  const ctr = document.createElement('div'); ctr.className = 'map-zoom';
+  ctr.innerHTML = '<button type="button" data-z="in" aria-label="Zooma in">+</button><button type="button" data-z="out" aria-label="Zooma ut">−</button><button type="button" data-z="reset" aria-label="Visa hela kartan">⤢</button>';
+  frame.appendChild(ctr);
+  const hint = document.createElement('div'); hint.className = 'map-hint';
+  hint.textContent = 'Nyp eller använd + / − för att zooma · dra för att flytta';
+  frame.appendChild(hint);
+  let s = 1, x = 0, y = 0; const MAX = 6;
+  function clamp(){ const w = vp.clientWidth, h = vp.clientHeight; x = Math.min(0, Math.max(w - w*s, x)); y = Math.min(0, Math.max(h - h*s, y)); }
+  function apply(){ clamp(); svg.style.transform = `translate(${x}px,${y}px) scale(${s})`; vp.classList.toggle('zoomed', s > 1.01); if(!pop.hidden && !mobile()) close(); }
+  function zoomAt(f, cx, cy){ const ns = Math.min(MAX, Math.max(1, s*f)); x = cx - (cx - x)*(ns/s); y = cy - (cy - y)*(ns/s); s = ns; apply(); }
+  ctr.addEventListener('click', e=>{
+    const b = e.target.closest('button'); if(!b) return; e.stopPropagation();
+    const cx = vp.clientWidth/2, cy = vp.clientHeight/2;
+    if(b.dataset.z === 'in') zoomAt(1.6, cx, cy); else if(b.dataset.z === 'out') zoomAt(1/1.6, cx, cy); else { s = 1; x = 0; y = 0; apply(); }
+  });
+  vp.addEventListener('wheel', e=>{ if(!(e.ctrlKey || e.metaKey)) return; e.preventDefault(); const r = vp.getBoundingClientRect(); zoomAt(e.deltaY < 0 ? 1.25 : 1/1.25, e.clientX - r.left, e.clientY - r.top); }, {passive:false});
+  vp.addEventListener('dblclick', e=>{ const r = vp.getBoundingClientRect(); zoomAt(2, e.clientX - r.left, e.clientY - r.top); });
+  const pts = new Map(); let st = null, moved = false;
+  vp.addEventListener('pointerdown', e=>{
+    pts.set(e.pointerId, {x:e.clientX, y:e.clientY});
+    if(pts.size === 1){ st = {x:e.clientX, y:e.clientY, ox:x, oy:y}; moved = false; }
+    else if(pts.size === 2){ const [p, q] = [...pts.values()]; st = {d:Math.hypot(p.x-q.x, p.y-q.y), s, ox:x, oy:y, mx:(p.x+q.x)/2, my:(p.y+q.y)/2}; moved = true; }
+  });
+  vp.addEventListener('pointermove', e=>{
+    if(!pts.has(e.pointerId) || !st) return;
+    pts.set(e.pointerId, {x:e.clientX, y:e.clientY});
+    const r = vp.getBoundingClientRect();
+    if(pts.size === 2 && st.d){
+      const [p, q] = [...pts.values()], d = Math.hypot(p.x-q.x, p.y-q.y);
+      const ns = Math.min(MAX, Math.max(1, st.s * d / st.d)), cx = st.mx - r.left, cy = st.my - r.top;
+      x = cx - (cx - st.ox)*(ns/st.s); y = cy - (cy - st.oy)*(ns/st.s); s = ns; apply();
+    } else if(pts.size === 1 && st.d === undefined){
+      const dx = e.clientX - st.x, dy = e.clientY - st.y;
+      if(Math.abs(dx) + Math.abs(dy) > 6) moved = true;
+      if(s > 1.01){ x = st.ox + dx; y = st.oy + dy; apply(); }
+    }
+  });
+  const up = e=>{ pts.delete(e.pointerId); if(pts.size === 1){ const p = [...pts.values()][0]; st = {x:p.x, y:p.y, ox:x, oy:y}; } else if(!pts.size){ st = null; } };
+  vp.addEventListener('pointerup', up); vp.addEventListener('pointercancel', up); vp.addEventListener('pointerleave', up);
+  vp.addEventListener('click', e=>{ if(moved){ e.stopPropagation(); e.preventDefault(); moved = false; } }, true);
+
+  // --- popup ---
   function place(m){
-    const fr = frame.getBoundingClientRect(), r = m.getBoundingClientRect();
-    const cx = r.left + r.width/2 - fr.left, cy = r.top + r.height/2 - fr.top;
+    if(mobile()){ pop.classList.add('sheet'); pop.style.left = ''; pop.style.top = ''; pop.hidden = false; return; }
+    pop.classList.remove('sheet');
+    const fr = vp.getBoundingClientRect(), r = m.getBoundingClientRect();
+    const cx = r.left + r.width/2, cy = r.top + r.height/2;
     pop.style.left = '0px'; pop.style.top = '0px'; pop.hidden = false;
     const pw = pop.offsetWidth, ph = pop.offsetHeight, pad = 8;
-    let left = Math.min(Math.max(pad, cx - pw/2), fr.width - pw - pad);
+    const left = Math.min(Math.max(fr.left + pad, cx - pw/2), fr.right - pw - pad);
     let top = cy - ph - 18, below = false;
-    if(top < pad){ top = cy + 18; below = true; }
-    pop.style.left = left + 'px'; pop.style.top = top + 'px';
+    if(top < Math.max(fr.top, 90) + pad){ top = cy + 18; below = true; }
+    pop.style.left = (left + scrollX) + 'px'; pop.style.top = (top + scrollY) + 'px';
     pop.classList.toggle('below', below);
     pop.style.setProperty('--arrow', Math.min(Math.max(16, cx - left), pw - 16) + 'px');
-    // se till att popupen syns i fönstret
-    const pr = pop.getBoundingClientRect();
-    if(pr.top < 80 || pr.bottom > innerHeight) pop.scrollIntoView({block:'nearest', behavior:'smooth'});
   }
   svg.querySelectorAll('.mk').forEach(m=>{
     const show = e=>{
@@ -1799,7 +1871,8 @@ editableTable('tours','tourlog',6,[['','Marsfjället','','','',''],['','','','',
     m.addEventListener('click', show);
     m.addEventListener('keydown', e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); show(e); } });
   });
-  addEventListener('resize', ()=>{ const m = svg.querySelector('.mk.sel'); if(m && !pop.hidden) place(m); });
+  let lastW = innerWidth;   // bara verklig breddändring – inte adressfältet på mobilen
+  addEventListener('resize', ()=>{ if(innerWidth === lastW) return; lastW = innerWidth; apply(); });
   const tourCat = {skin:'topptur', skoter:'skoter', langd:'langd'};
   document.querySelectorAll('#legend button').forEach(b=>b.addEventListener('click',()=>{
     const on = b.classList.toggle('on'), c = b.dataset.cat;
