@@ -310,7 +310,8 @@
   @media (max-width:520px){.legs{grid-template-columns:1fr}}
 
   /* ---------- Minikartor i turerna ---------- */
-  .t-grid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:24px;margin-top:16px}
+  .t-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;margin-top:16px}
+  .t-grid .t-side{order:-1}
   @media (max-width:860px){.t-grid{grid-template-columns:1fr}}
   .t-body .tour-dl{margin-top:0}
   .minimap{height:300px;border:1px solid var(--line);border-radius:var(--radius);background:#eef1f4}
